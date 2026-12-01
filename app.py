@@ -14,9 +14,56 @@ def format_arabic(text):
     return get_display(reshaped_text)
 
 st.set_page_config(page_title="توليد القوائم المالية", page_icon="📊", layout="centered")
-st.title("📊 نظام توليد القوائم المالية التلقائي")
 
-# بيانات الشركة والعملة (مشتركة لكل القوائم)
+# ==================== تنسيق الألوان المخصص (CSS) ====================
+st.markdown("""
+<style>
+    /* 1. لون باقي الصفحة: Baby Rose */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #FFEBF0 !important;
+    }
+
+    /* 2. إطار العنوان: Cherry Rose */
+    .cherry-header {
+        background-color: #9E1B42;
+        color: #FFFFFF;
+        padding: 22px 15px;
+        border-radius: 15px;
+        text-align: center;
+        font-size: 26px;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(158, 27, 66, 0.25);
+        margin-bottom: 20px;
+        border: 2px solid #7A1130;
+    }
+
+    /* 3. تلوين الجداول: Rose Pink */
+    [data-testid="stDataFrame"], [data-testid="stDataEditor"] {
+        background-color: #F49BB2 !important;
+        border-radius: 12px !important;
+        padding: 8px !important;
+        border: 2px solid #E3738F !important;
+    }
+    
+    /* تنسيق حقول الإدخال والأزرار لتتناسق مع الخلفية */
+    .stTextInput > div > div > input, .stSelectbox > div > div, .stNumberInput > div > div > input {
+        background-color: #FFF5F7 !important;
+        border-color: #E3738F !important;
+    }
+    
+    div.stButton > button[kind="primary"] {
+        background-color: #9E1B42 !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 10px !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# عرض العنوان داخل الإطار بلون Cherry Rose
+st.markdown('<div class="cherry-header">📊 نظام توليد القوائم المالية التلقائي</div>', unsafe_allow_html=True)
+
+# بيانات الشركة والعملة
 col1, col2 = st.columns(2)
 with col1:
     company_name = st.text_input("اسم الشركة / المؤسسة", "شركة الأمل للتجارة")
@@ -70,13 +117,12 @@ with tab1:
         m2.metric("إجمالي المصروفات", f"{expenses:,.2f} {currency}")
         m3.metric("صافي الربح / الخسارة", f"{net_income:,.2f} {currency}")
 
-        # رسم بياني للمقارنة
         st.write("### الرسم البياني للأداء المالي:")
         chart_df = pd.DataFrame({
             "البند": ["الإيرادات", "المصروفات", "صافي النتيجة"],
             "القيمة": [revenue, expenses, net_income]
         }).set_index("البند")
-        st.bar_chart(chart_df)
+        st.bar_chart(chart_df, color="#9E1B42")
 
         # توليد PDF قائمة الدخل
         pdf = FPDF()
@@ -87,7 +133,7 @@ with tab1:
         pdf.ln(8)
         
         pdf.set_font("ArabicFont", size=12)
-        pdf.set_fill_color(240, 240, 240)
+        pdf.set_fill_color(244, 155, 178)
         pdf.cell(95, 12, format_arabic(f"{revenue:,.2f} {currency}"), border=1, align="C")
         pdf.cell(95, 12, format_arabic("إجمالي الإيرادات"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
         
@@ -95,9 +141,9 @@ with tab1:
         pdf.cell(95, 12, format_arabic("إجمالي المصروفات"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
         
         if net_income >= 0:
-            pdf.set_fill_color(220, 235, 220)
+            pdf.set_fill_color(255, 235, 240)
         else:
-            pdf.set_fill_color(245, 220, 220)
+            pdf.set_fill_color(245, 200, 210)
             
         pdf.cell(95, 14, format_arabic(f"{net_income:,.2f} {currency}"), border=1, align="C", fill=True)
         pdf.cell(95, 14, format_arabic("صافي الربح" if net_income >= 0 else "صافي الخسارة"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
@@ -126,7 +172,7 @@ with tab2:
     liab_and_eq = liabilities + equity
 
     if st.button("⚖️ فحص وتوليد الميزانية العمومية (PDF)", type="primary"):
-        b1, b2, b3 = st.columns(3)
+        b1, b2 = st.columns(2)
         b1.metric("إجمالي الأصول", f"{assets:,.2f} {currency}")
         b2.metric("الخصوم + حقوق الملكية", f"{liab_and_eq:,.2f} {currency}")
         
@@ -145,7 +191,7 @@ with tab2:
         pdf_bs.ln(8)
 
         pdf_bs.set_font("ArabicFont", size=12)
-        pdf_bs.set_fill_color(240, 240, 240)
+        pdf_bs.set_fill_color(244, 155, 178)
         
         pdf_bs.cell(95, 12, format_arabic(f"{assets:,.2f} {currency}"), border=1, align="C")
         pdf_bs.cell(95, 12, format_arabic("إجمالي الأصول"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
@@ -156,7 +202,7 @@ with tab2:
         pdf_bs.cell(95, 12, format_arabic(f"{equity:,.2f} {currency}"), border=1, align="C")
         pdf_bs.cell(95, 12, format_arabic("إجمالي حقوق الملكية"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
         
-        pdf_bs.set_fill_color(220, 235, 220)
+        pdf_bs.set_fill_color(255, 235, 240)
         pdf_bs.cell(95, 14, format_arabic(f"{liab_and_eq:,.2f} {currency}"), border=1, align="C", fill=True)
         pdf_bs.cell(95, 14, format_arabic("إجمالي الخصوم وحقوق الملكية"), border=1, align="R", fill=True, new_x="LMARGIN", new_y="NEXT")
 
@@ -166,5 +212,3 @@ with tab2:
             file_name="Balance_Sheet.pdf",
             mime="application/pdf"
         )
-
-
